@@ -43,10 +43,12 @@ static std::pair<char*, const uint8_t*> _append_wire_format(
             if (compz_offset >= message_len)
                 throw std::runtime_error("compz_offset >= message_len");
 
-            auto compz_ptr = message + compz_offset;
-            return _append_wire_format(
+            auto compz_ptr          = message + compz_offset;
+            auto [buf_ptr, msg_ptr] = _append_wire_format(
                 out_ptr, out_len - (out_ptr - out_buffer), message, compz_ptr, message_len, false
             );
+
+            return { buf_ptr, name_ptr + 2 };
         }
         else
         {
@@ -71,11 +73,11 @@ static std::pair<char*, const uint8_t*> _append_wire_format(
 
 fqdn::fqdn(const uint8_t* message_inout, const uint8_t* name_ptr, size_t message_len)
 {
-    auto [buf_ptr, end_ptr] =
+    auto [buf_ptr, msg_ptr] =
         _append_wire_format(_name, 255, message_inout, name_ptr, message_len, true);
 
     *buf_ptr = '\0';
-    _endp    = end_ptr;
+    _endp    = msg_ptr;
 }
 
 const char* fqdn::c_str() const

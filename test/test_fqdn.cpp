@@ -36,9 +36,9 @@ TEST(test_fqdn_constructor, compressed)
         "\xC0\x06"
     );
 
-    libdnsxx::fqdn fqdn{ name, name, 21 };
-    libdnsxx::fqdn fqdn2{ name, name + 12, 21 };
-    libdnsxx::fqdn fqdn3{ name, name + 18, 21 };
+    libdnsxx::fqdn fqdn{ name, name, 20 };
+    libdnsxx::fqdn fqdn2{ name, name + 12, 20 };
+    libdnsxx::fqdn fqdn3{ name, name + 18, 20 };
 
     EXPECT_STREQ(fqdn.c_str(), "F.ISI.ARPA.");
     EXPECT_STREQ(fqdn2.c_str(), "FOO.F.ISI.ARPA.");
@@ -191,4 +191,33 @@ TEST(test_fqdn_end, regular_long)
     libdnsxx::fqdn fqdn{ name, name, 109 };
 
     EXPECT_EQ(fqdn.end(), name + 109);
+}
+
+TEST(test_fqdn_end, compressed)
+{
+    auto name = reinterpret_cast<const uint8_t*>(
+        "\x01"
+        "F"
+        "\x03"
+        "ISI"
+        "\x04"
+        "ARPA"
+        "\x00"
+        "\x03"
+        "FOO"
+        "\xC0\x00"
+        "\xC0\x06"
+    );
+
+    libdnsxx::fqdn fqdn{ name, name, 20 };
+    libdnsxx::fqdn fqdn2{ name, name + 12, 20 };
+    libdnsxx::fqdn fqdn3{ name, name + 18, 20 };
+
+    EXPECT_STREQ(fqdn.c_str(), "F.ISI.ARPA.");
+    EXPECT_STREQ(fqdn2.c_str(), "FOO.F.ISI.ARPA.");
+    EXPECT_STREQ(fqdn3.c_str(), "ARPA.");
+
+    EXPECT_EQ(fqdn.end(), name + 12);
+    EXPECT_EQ(fqdn2.end(), name + 18);
+    EXPECT_EQ(fqdn3.end(), name + 20);
 }
