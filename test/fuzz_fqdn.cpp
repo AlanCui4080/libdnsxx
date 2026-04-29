@@ -6,6 +6,7 @@ extern "C" int LLVMFuzzerTestOneInput(const uint8_t* Data, size_t Size)
     {
         libdnsxx::fqdn fqdn{ Data, Data, Size };
         fqdn.c_str();
+        fqdn.end();
     }
     catch (std::exception& e)
     {

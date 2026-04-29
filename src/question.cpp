@@ -25,3 +25,13 @@ const fqdn& question::name() const
 {
     return _name;
 }
+
+const dns_type& question::type() const
+{
+    return _type;
+}
+
+const dns_class& question::class_() const
+{
+    return _class;
+}

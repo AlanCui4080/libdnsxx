@@ -15,6 +15,7 @@ add_compile_options(-Wall -Wextra -pedantic -Wparentheses)
 
 set(SOURCES
     src/fqdn.cpp
+    src/question.cpp
 )
 
 add_library(libdnsxx SHARED ${SOURCES})
@@ -30,12 +31,19 @@ find_package(GTest)
 add_executable(test_fqdn test/test_fqdn.cpp)
 target_link_libraries(test_fqdn GTest::gtest_main libdnsxx)
 
+add_executable(test_question test/test_question.cpp)
+target_link_libraries(test_question GTest::gtest_main libdnsxx)
+
 include(GoogleTest)
 gtest_discover_tests(test_fqdn)
+gtest_discover_tests(test_question)
 
+option(FUZZING "fuzz testing" OFF)
 
-add_executable(fuzz_fqdn test/fuzz_fqdn.cpp)
-target_link_libraries(fuzz_fqdn libdnsxx)
-target_compile_options(fuzz_fqdn PRIVATE -g -O1 -fsanitize=fuzzer,address)
-target_link_options(fuzz_fqdn PRIVATE -fsanitize=fuzzer,address)
-add_test(fuzz_fqdn fuzz_fqdn -max_total_time=60)
+if(FUZZING)
+    add_executable(fuzz_fqdn test/fuzz_fqdn.cpp)
+    target_link_libraries(fuzz_fqdn libdnsxx)
+    target_compile_options(fuzz_fqdn PRIVATE -g -O1 -fsanitize=fuzzer,address)
+    target_link_options(fuzz_fqdn PRIVATE -fsanitize=fuzzer,address)
+    add_test(fuzz_fqdn fuzz_fqdn -max_total_time=60)
+endif()

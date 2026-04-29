@@ -8,12 +8,11 @@ namespace libdnsxx
     class question
     {
     private:
-        fqdn      _name;
+        fqdn           _name;
         const uint8_t* _name_endp;
 
         dns_type  _type;
         dns_class _class;
-
 
     public:
         question() = delete;
@@ -34,6 +33,8 @@ namespace libdnsxx
          */
         const uint8_t* end() const;
 
-        const fqdn& name() const;
+        const fqdn&      name() const;
+        const dns_type&  type() const;
+        const dns_class& class_() const;
     };
 } // namespace libdnsxx
