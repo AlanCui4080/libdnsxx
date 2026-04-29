@@ -14,6 +14,11 @@ question::question(const uint8_t* message, const uint8_t* question_ptr, size_t m
         _type  = { std::byteswap(_type_val) };
         _class = { std::byteswap(_class_val) };
     }
+    else
+    {
+        _type  = { _type_val };
+        _class = { _class_val };
+    }
 }
 
 const uint8_t* question::end() const
