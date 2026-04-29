@@ -71,9 +71,11 @@ static std::pair<char*, const uint8_t*> _append_wire_format(
 
 fqdn::fqdn(const uint8_t* message_inout, const uint8_t* name_ptr, size_t message_len)
 {
-    auto [buf_ptr, _endp] =
+    auto [buf_ptr, end_ptr] =
         _append_wire_format(_name, 255, message_inout, name_ptr, message_len, true);
+
     *buf_ptr = '\0';
+    _endp    = end_ptr;
 }
 
 const char* fqdn::c_str() const
