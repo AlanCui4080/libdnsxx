@@ -16,6 +16,7 @@ add_compile_options(-Wall -Wextra -pedantic -Wparentheses)
 set(SOURCES
     src/fqdn.cpp
     src/question.cpp
+    src/record.cpp
 )
 
 add_library(libdnsxx SHARED ${SOURCES})
@@ -34,11 +35,15 @@ target_link_libraries(test_fqdn GTest::gtest_main libdnsxx)
 add_executable(test_question test/test_question.cpp)
 target_link_libraries(test_question GTest::gtest_main libdnsxx)
 
+add_executable(test_record test/test_record.cpp)
+target_link_libraries(test_record GTest::gtest_main libdnsxx)
+
 include(GoogleTest)
 gtest_discover_tests(test_fqdn)
 gtest_discover_tests(test_question)
+gtest_discover_tests(test_record)
 
-option(FUZZING "fuzz testing" OFF)
+option(FUZZING "fuzz testing" ON)
 
 if(FUZZING)
     add_executable(fuzz_fqdn test/fuzz_fqdn.cpp)
