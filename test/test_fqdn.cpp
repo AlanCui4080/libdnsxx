@@ -5,7 +5,7 @@
 
 TEST(test_fqdn_constructor, regular_short)
 {
-    auto qname = reinterpret_cast<const uint8_t*>(
+    auto name = reinterpret_cast<const uint8_t*>(
         "\x01"
         "F"
         "\x03"
@@ -15,14 +15,14 @@ TEST(test_fqdn_constructor, regular_short)
         "\x00"
     );
 
-    libdnsxx::fqdn fqdn{ qname, qname, 12 };
+    libdnsxx::fqdn fqdn{ name, name, 12 };
 
     EXPECT_STREQ(fqdn.c_str(), "F.ISI.ARPA.");
 }
 
 TEST(test_fqdn_constructor, compressed)
 {
-    auto qname = reinterpret_cast<const uint8_t*>(
+    auto name = reinterpret_cast<const uint8_t*>(
         "\x01"
         "F"
         "\x03"
@@ -36,9 +36,9 @@ TEST(test_fqdn_constructor, compressed)
         "\xC0\x06"
     );
 
-    libdnsxx::fqdn fqdn{ qname, qname, 21 };
-    libdnsxx::fqdn fqdn2{ qname, qname + 12, 21 };
-    libdnsxx::fqdn fqdn3{ qname, qname + 18, 21 };
+    libdnsxx::fqdn fqdn{ name, name, 21 };
+    libdnsxx::fqdn fqdn2{ name, name + 12, 21 };
+    libdnsxx::fqdn fqdn3{ name, name + 18, 21 };
 
     EXPECT_STREQ(fqdn.c_str(), "F.ISI.ARPA.");
     EXPECT_STREQ(fqdn2.c_str(), "FOO.F.ISI.ARPA.");
@@ -47,7 +47,7 @@ TEST(test_fqdn_constructor, compressed)
 
 TEST(test_fqdn_constructor, regular_long)
 {
-    auto qname = reinterpret_cast<const uint8_t*>(
+    auto name = reinterpret_cast<const uint8_t*>(
         "\x08"
         "ABCDEFGH"
         "\x08"
@@ -75,7 +75,7 @@ TEST(test_fqdn_constructor, regular_long)
         "\x00"
     );
 
-    libdnsxx::fqdn fqdn{ qname, qname, 109 };
+    libdnsxx::fqdn fqdn{ name, name, 109 };
 
     EXPECT_STREQ(
         fqdn.c_str(),
@@ -85,16 +85,16 @@ TEST(test_fqdn_constructor, regular_long)
 
 TEST(test_fqdn_constructor, root_only)
 {
-    auto qname = reinterpret_cast<const uint8_t*>("\x00");
+    auto name = reinterpret_cast<const uint8_t*>("\x00");
 
-    libdnsxx::fqdn fqdn{ qname, qname, 1 };
+    libdnsxx::fqdn fqdn{ name, name, 1 };
 
     EXPECT_STREQ(fqdn.c_str(), ".");
 }
 
 TEST(test_fqdn_constructor, overflow_tag)
 {
-    auto qname = reinterpret_cast<const uint8_t*>(
+    auto name = reinterpret_cast<const uint8_t*>(
         "\x01"
         "F"
         "\x03"
@@ -104,12 +104,12 @@ TEST(test_fqdn_constructor, overflow_tag)
         "\x00"
     );
 
-    EXPECT_THROW(auto fqdn = libdnsxx::fqdn(qname, qname, 12), std::runtime_error);
+    EXPECT_THROW(auto fqdn = libdnsxx::fqdn(name, name, 12), std::runtime_error);
 }
 
 TEST(test_fqdn_constructor, unsupported_tag)
 {
-    auto qname = reinterpret_cast<const uint8_t*>(
+    auto name = reinterpret_cast<const uint8_t*>(
         "\x01"
         "F"
         "\x03"
@@ -119,12 +119,12 @@ TEST(test_fqdn_constructor, unsupported_tag)
         "\xAA"
     );
 
-    EXPECT_THROW(auto fqdn = libdnsxx::fqdn(qname, qname, 12), std::logic_error);
+    EXPECT_THROW(auto fqdn = libdnsxx::fqdn(name, name, 12), std::logic_error);
 }
 
 TEST(test_fqdn_constructor, oversize_label)
 {
-    auto qname = reinterpret_cast<const uint8_t*>(
+    auto name = reinterpret_cast<const uint8_t*>(
         "\x3F"
         "ABCDEFGHABCDEFGHABCDEFGHABCDEFGHABCDEFGHABCDEFGHABCDEFGHABCDEFG"
         "\x3F"
@@ -138,5 +138,57 @@ TEST(test_fqdn_constructor, oversize_label)
         "\x00"
     );
 
-    EXPECT_THROW(auto fqdn = libdnsxx::fqdn(qname, qname, 321), std::runtime_error);
+    EXPECT_THROW(auto fqdn = libdnsxx::fqdn(name, name, 321), std::runtime_error);
+}
+
+TEST(test_fqdn_end, regular_short)
+{
+    auto name = reinterpret_cast<const uint8_t*>(
+        "\x01"
+        "F"
+        "\x03"
+        "ISI"
+        "\x04"
+        "ARPA"
+        "\x00"
+    );
+
+    libdnsxx::fqdn fqdn{ name, name, 12 };
+
+    EXPECT_EQ(fqdn.end(), name + 12);
+}
+
+TEST(test_fqdn_end, regular_long)
+{
+    auto name = reinterpret_cast<const uint8_t*>(
+        "\x08"
+        "ABCDEFGH"
+        "\x08"
+        "FAFAFAFA"
+        "\x08"
+        "A5A5A5A5"
+        "\x08"
+        "ABCDEFGH"
+        "\x08"
+        "FAFAFAFA"
+        "\x08"
+        "A5A5A5A5"
+        "\x08"
+        "ABCDEFGH"
+        "\x08"
+        "FAFAFAFA"
+        "\x08"
+        "A5A5A5A5"
+        "\x08"
+        "ABCDEFGH"
+        "\x08"
+        "FAFAFAFA"
+        "\x08"
+        "A5A5A5A5"
+        "\x00"
+    );
+
+    libdnsxx::fqdn fqdn{ name, name, 109 };
+
+    EXPECT_EQ(fqdn.end(), name + 109);
 }
