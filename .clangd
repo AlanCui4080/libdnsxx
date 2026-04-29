@@ -1,0 +1,7 @@
+CompileFlags:
+    Add: [-std=c++23]
+
+InlayHints:
+  DeducedTypes: No
+  Designators: No
+  ParameterNames: No

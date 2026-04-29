@@ -1,0 +1,77 @@
+#include "fqdn.hpp"
+#include <bit>
+#include <cassert>
+#include <cstddef>
+#include <cstdio>
+#include <cstring>
+#include <stdexcept>
+
+using namespace libdnsxx;
+
+/**
+ * @brief append dot-spilt domain name to out_ptr from wire format buffer
+ * @return pointer to the byte next to the ending dot
+ */
+static char* _append_wire_format(
+    char*          out_buffer,
+    size_t         out_len,
+    const uint8_t* message,
+    const uint8_t* name_ptr,
+    size_t         message_len,
+    bool           allow_compression
+)
+{
+    auto out_ptr = out_buffer;
+    do
+    {
+        if (*name_ptr > 63)
+        {
+            if (!allow_compression)
+                throw std::runtime_error("not allowed compression");
+
+            if ((*name_ptr & 0b11000000) != 0b11000000)
+                throw std::logic_error("unsupported compression scheme or oversized label");
+
+            auto compz_offset = *reinterpret_cast<const uint16_t*>(name_ptr);
+            if (std::endian::native == std::endian::little)
+            {
+                compz_offset = std::byteswap(compz_offset) & 0b0011111111111111;
+            }
+
+            if (compz_offset >= message_len)
+                throw std::runtime_error("compz_offset >= message_len");
+
+            auto compz_ptr = message + compz_offset;
+            return _append_wire_format(
+                out_ptr, out_len - (out_ptr - out_buffer), message, compz_ptr, message_len, false
+            );
+        }
+        else
+        {
+            if (name_ptr + *name_ptr >= message + message_len) // wire format string overflow
+                throw std::runtime_error("name_ptr + *name_ptr >= message + message_len");
+
+            if (out_ptr + *name_ptr >= out_buffer + out_len) // output buffer overflow
+                throw std::runtime_error("out_ptr + *name_ptr >= out_buffer + out_len");
+
+            memcpy(out_ptr, reinterpret_cast<const char*>(name_ptr + 1), *name_ptr);
+
+            out_ptr += *name_ptr;
+            *out_ptr = '.';
+            out_ptr++;
+
+            name_ptr += *name_ptr + 1;
+        }
+    } while (*name_ptr > 0);
+
+    return out_ptr;
+}
+
+fqdn::fqdn(const uint8_t* message, const uint8_t* name_ptr, size_t message_len)
+{
+    *_append_wire_format(_name, 255, message, name_ptr, message_len, true) = '\0';
+}
+const char* fqdn::c_str() const
+{
+    return _name;
+}
