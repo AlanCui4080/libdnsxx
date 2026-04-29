@@ -8,7 +8,7 @@ TEST(test_question_constructor, regular_short)
         "\x07\x65\x78\x61\x6d\x70\x6c\x65\x03\x63\x6f\x6d\x00\x00\x01\x00\x01"
     );
 
-    libdnsxx::question q{ question, question, 18 };
+    libdnsxx::question q{ question, question, 17 };
 
     EXPECT_STREQ(q.name().c_str(), "example.com.");
     EXPECT_EQ(q.class_(), libdnsxx::dns_class::CLASS_IN);
@@ -47,7 +47,7 @@ TEST(test_question_constructor, regular_long)
         "\x00\x00\x01\x00\x01"
     );
 
-    libdnsxx::question q{ question, question, 68 };
+    libdnsxx::question q{ question, question, 67 };
 
     EXPECT_STREQ(q.name().c_str(), "this.is.a.really.long.query.but.dosent.break.rule.or.dns.arpa.");
     EXPECT_EQ(q.class_(), libdnsxx::dns_class::CLASS_IN);
