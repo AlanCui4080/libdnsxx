@@ -14,6 +14,8 @@ namespace libdnsxx
         // the maxium length of wire format domain is 255
         char _name[256];
 
+        const uint8_t* _endp;
+
     public:
         fqdn() = delete;
 
@@ -28,5 +30,11 @@ namespace libdnsxx
         ~fqdn() = default;
 
         const char* c_str() const;
+
+        /**
+         * @brief get the byte after the ending 0x00 tag in the name
+         * @warning LIFE TIME IS AS SAME AS YOUR BUFFER PASSED INTO THE CONSTRUCTOR
+         */
+        const uint8_t* end() const;
     };
 } // namespace libdnsxx

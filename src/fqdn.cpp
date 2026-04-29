@@ -10,9 +10,11 @@ using namespace libdnsxx;
 
 /**
  * @brief append dot-spilt domain name to out_ptr from wire format buffer
- * @return pointer to the byte next to the ending dot
+ * @return [out_ptr, name_ptr]
+ * @return out_ptr: pointer to the byte after the ending dot in the out_buffer
+ * @return name_ptr: pointer to the byte after the ending 0x00 tag in the message
  */
-static char* _append_wire_format(
+static std::pair<char*, const uint8_t*> _append_wire_format(
     char*          out_buffer,
     size_t         out_len,
     const uint8_t* message,
@@ -64,14 +66,22 @@ static char* _append_wire_format(
         }
     } while (*name_ptr > 0);
 
-    return out_ptr;
+    return { out_ptr, name_ptr + 1 };
 }
 
-fqdn::fqdn(const uint8_t* message, const uint8_t* name_ptr, size_t message_len)
+fqdn::fqdn(const uint8_t* message_inout, const uint8_t* name_ptr, size_t message_len)
 {
-    *_append_wire_format(_name, 255, message, name_ptr, message_len, true) = '\0';
+    auto [buf_ptr, _endp] =
+        _append_wire_format(_name, 255, message_inout, name_ptr, message_len, true);
+    *buf_ptr = '\0';
 }
+
 const char* fqdn::c_str() const
 {
     return _name;
+}
+
+const uint8_t* fqdn::end() const
+{
+    return _endp;
 }
