@@ -18,7 +18,7 @@ record::record(const uint8_t* message, const uint8_t* record_ptr, size_t message
         auto _ttl_val      = *reinterpret_cast<const uint32_t*>(_name_endp + 4);
         auto _rdlength_val = *reinterpret_cast<const uint16_t*>(_name_endp + 8);
 
-        if (std::endian::native == std::endian::little)
+        if constexpr (std::endian::native == std::endian::little)
         {
             _type     = { std::byteswap(_type_val) };
             _class    = { std::byteswap(_class_val) };
@@ -67,7 +67,7 @@ record::record(const uint8_t* message, const uint8_t* record_ptr, size_t message
             auto _expire_val  = *reinterpret_cast<const uint32_t*>(rname_endp + 12);
             auto _minimum_val = *reinterpret_cast<const uint32_t*>(rname_endp + 16);
 
-            if (std::endian::native == std::endian::little)
+            if constexpr (std::endian::native == std::endian::little)
             {
                 authority._serial  = { std::byteswap(_serial_val) };
                 authority._refresh = { std::byteswap(_refresh_val) };

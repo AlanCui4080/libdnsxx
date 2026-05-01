@@ -9,7 +9,7 @@ question::question(const uint8_t* message, const uint8_t* question_ptr, size_t m
     auto _type_val  = *reinterpret_cast<const uint16_t*>(_name_endp);
     auto _class_val = *reinterpret_cast<const uint16_t*>(_name_endp + 2);
 
-    if (std::endian::native == std::endian::little)
+    if constexpr (std::endian::native == std::endian::little)
     {
         _type  = { std::byteswap(_type_val) };
         _class = { std::byteswap(_class_val) };

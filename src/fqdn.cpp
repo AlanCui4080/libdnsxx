@@ -35,7 +35,7 @@ static std::pair<char*, const uint8_t*> _append_wire_format(
                 throw std::logic_error("unsupported compression scheme or oversized label");
 
             auto compz_offset = *reinterpret_cast<const uint16_t*>(name_ptr);
-            if (std::endian::native == std::endian::little)
+            if constexpr (std::endian::native == std::endian::little)
             {
                 compz_offset = std::byteswap(compz_offset) & 0b0011111111111111;
             }
