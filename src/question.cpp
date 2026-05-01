@@ -26,7 +26,7 @@ const uint8_t* question::end() const
     return _name_endp + 4;
 }
 
-const fqdn& question::name() const
+const name& question::name() const
 {
     return _name;
 }

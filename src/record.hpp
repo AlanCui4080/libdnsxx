@@ -1,11 +1,10 @@
 #pragma once
 
-#include "fqdn.hpp"
+#include "name.hpp"
 #include "underlying.hpp"
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <sys/types.h>
 #include <variant>
 
@@ -19,8 +18,8 @@ namespace libdnsxx
 
         struct soa
         {
-            fqdn     _mname;
-            fqdn     _rname;
+            name     _mname;
+            name     _rname;
             uint32_t _serial;
             uint32_t _refresh;
             uint32_t _retry;
@@ -33,18 +32,27 @@ namespace libdnsxx
 
                 };
         };
-        // we don't really need to know what's inside other record, so just keep it
-        using other = std::shared_ptr<uint8_t[]>;
+
+        using cname = name;
+        using ptr   = name;
+        using mx    = name;
+        using txt   = name;
+
+        // NO WE NEED: the RDATA will be compressed, so we must parse and understand it
+        // // we don't really need to know what's inside other record, so just keep it
+        // using other = std::shared_ptr<uint8_t[]>;
+
+        using data_t = std::variant<a, aaaa, cname, soa, ptr, mx, txt>;
 
     private:
-        fqdn           _name;
+        name           _name;
         const uint8_t* _name_endp;
 
-        dns_type                          _type;
-        dns_class                         _class;
-        uint32_t                          _ttl;
-        uint16_t                          _rdlength;
-        std::variant<a, aaaa, soa, other> _rdata;
+        dns_type  _type;
+        dns_class _class;
+        uint32_t  _ttl;
+        uint16_t  _rdlength;
+        data_t    _rdata;
 
     public:
         record() = delete;
@@ -65,8 +73,11 @@ namespace libdnsxx
          */
         const uint8_t* end() const;
 
-        const fqdn&      name() const;
+        const name&      name() const;
         const dns_type&  type() const;
         const dns_class& class_() const;
+
+        uint16_t      length() const;
+        const data_t& data() const;
     };
 } // namespace libdnsxx

@@ -1,4 +1,4 @@
-#include "fqdn.hpp"
+#include "name.hpp"
 #include <bit>
 #include <cassert>
 #include <cstddef>
@@ -76,7 +76,7 @@ static std::pair<char*, const uint8_t*> _append_wire_format(
     return { out_ptr, name_ptr + 1 };
 }
 
-fqdn::fqdn(const uint8_t* message_inout, const uint8_t* name_ptr, size_t message_len)
+name::name(const uint8_t* message_inout, const uint8_t* name_ptr, size_t message_len)
 {
     auto [buf_ptr, msg_ptr] =
         _append_wire_format(_name, 255, message_inout, name_ptr, message_len, 16);
@@ -85,12 +85,12 @@ fqdn::fqdn(const uint8_t* message_inout, const uint8_t* name_ptr, size_t message
     _endp    = msg_ptr;
 }
 
-const char* fqdn::c_str() const
+const char* name::c_str() const
 {
     return _name;
 }
 
-const uint8_t* fqdn::end() const
+const uint8_t* name::end() const
 {
     return _endp;
 }

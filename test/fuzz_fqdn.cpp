@@ -1,12 +1,12 @@
-#include "../src/fqdn.hpp"
+#include "../src/name.hpp"
 
 extern "C" int LLVMFuzzerTestOneInput(const uint8_t* Data, size_t Size)
 {
     try
     {
-        libdnsxx::fqdn fqdn{ Data, Data, Size };
-        fqdn.c_str();
-        fqdn.end();
+        libdnsxx::name name{ Data, Data, Size };
+        name.c_str();
+        name.end();
     }
     catch (std::exception& e)
     {

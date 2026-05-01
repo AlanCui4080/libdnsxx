@@ -8,7 +8,7 @@
 
 namespace libdnsxx
 {
-    class fqdn
+    class name
     {
     private:
         // the maxium length of wire format domain is 255
@@ -17,17 +17,17 @@ namespace libdnsxx
         const uint8_t* _endp;
 
     public:
-        fqdn() = delete;
+        name() = delete;
 
         /**
-         * @brief construct a fqdn from buffer with wire formated name
+         * @brief construct a name from buffer with wire formated name
          * @param message pointer to the begin of the message
          * @param name_ptr pointer to the begin of the name
          * @param message_len total length of the message
          */
-        fqdn(const uint8_t* message, const uint8_t* name_ptr, size_t message_len);
+        name(const uint8_t* message, const uint8_t* name_ptr, size_t message_len);
 
-        ~fqdn() = default;
+        ~name() = default;
 
         const char* c_str() const;
 

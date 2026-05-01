@@ -1,5 +1,7 @@
+#include "../src/name.hpp"
 #include "../src/record.hpp"
 
+#include <cstdio>
 #include <gtest/gtest.h>
 
 TEST(test_record_constructor, compressed_cname_reply)
@@ -13,6 +15,11 @@ TEST(test_record_constructor, compressed_cname_reply)
     EXPECT_STREQ(r.name().c_str(), "upos-sz-mirror08c.bilivideo.com.");
     EXPECT_EQ(r.class_(), libdnsxx::dns_class::CLASS_IN);
     EXPECT_EQ(r.type(), libdnsxx::dns_type::TYPE_CNAME);
+
+    auto cname_ptr = std::get<libdnsxx::record::other>(r.data()).get();
+    libdnsxx::name cname_name{ cname_ptr, cname_ptr, r.length() };
+
+    EXPECT_STREQ(cname_name.c_str(), "hcdnv.biliv6.gslb.c.cdnhwc2.com");
 }
 
 TEST(test_record_constructor, compressed_aaaa_reply)

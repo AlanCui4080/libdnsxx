@@ -1,5 +1,5 @@
 #include "record.hpp"
-#include "fqdn.hpp"
+#include "name.hpp"
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
@@ -99,7 +99,7 @@ const uint8_t* record::end() const
     return _name_endp + 4;
 }
 
-const fqdn& record::name() const
+const name& record::name() const
 {
     return _name;
 }
@@ -112,4 +112,14 @@ const dns_type& record::type() const
 const dns_class& record::class_() const
 {
     return _class;
+}
+
+uint16_t record::length() const
+{
+    return _rdlength;
+}
+
+const record::data_t& record::data() const
+{
+    return _rdata;
 }

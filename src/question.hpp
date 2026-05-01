@@ -1,6 +1,6 @@
 #pragma once
 
-#include "fqdn.hpp"
+#include "name.hpp"
 #include "underlying.hpp"
 
 namespace libdnsxx
@@ -8,7 +8,7 @@ namespace libdnsxx
     class question
     {
     private:
-        fqdn           _name;
+        name           _name;
         const uint8_t* _name_endp;
 
         dns_type  _type;
@@ -33,7 +33,7 @@ namespace libdnsxx
          */
         const uint8_t* end() const;
 
-        const fqdn&      name() const;
+        const name&      name() const;
         const dns_type&  type() const;
         const dns_class& class_() const;
     };

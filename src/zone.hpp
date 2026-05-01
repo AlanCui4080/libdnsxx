@@ -1,6 +1,6 @@
 #pragma once
 
-#include "fqdn.hpp"
+#include "name.hpp"
 #include "record.hpp"
 #include <map>
 
