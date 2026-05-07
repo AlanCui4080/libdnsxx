@@ -89,8 +89,7 @@ record::record(const uint8_t* message, const uint8_t* record_ptr, size_t message
         break;
 
         default:
-            _rdata.emplace<other>(std::make_shared<uint8_t[]>(_rdlength));
-            memcpy(std::get<other>(_rdata).get(), _data_ptr, _rdlength);
+            throw std::logic_error("RR type not implemented");
     }
 }
 
